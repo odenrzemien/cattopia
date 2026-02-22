@@ -1,0 +1,104 @@
+/* ===== RPG INVENTORY & UI STYLES ===== */
+#inventory-hud {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    border-radius: 16px;
+    padding: 1rem;
+    color: white;
+    margin-top: 0.8rem;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+#inventory-hud h3 {
+    color: #ffd700;
+    text-align: center;
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+}
+
+#hud-loot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.loot-item {
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 150, 0, 0.1));
+    border: 1px solid rgba(255, 215, 0, 0.4);
+    border-radius: 8px;
+    padding: 0.5rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.loot-item:hover {
+    transform: scale(1.02);
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 150, 0, 0.2));
+}
+
+.loot-name {
+    font-weight: bold;
+    color: #ffd700;
+    display: block;
+}
+
+.loot-stats {
+    color: #c0a0ff;
+    font-size: 0.75rem;
+}
+
+.cat-level-info {
+    font-size: 0.8rem;
+    color: #c0a0ff;
+    margin-top: 0.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.xp-bar {
+    flex: 1;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #60d5ff, #a78bfa);
+    width: 0%;
+    transition: width 0.3s;
+}
+
+.level-up-text {
+    position: absolute;
+    color: #ffd700;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.5rem;
+    text-shadow: 0 0 10px #fa4;
+    pointer-events: none;
+    animation: floatUpFade 1.5s ease forwards;
+    z-index: 50;
+}
+
+@keyframes floatUpFade {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1.5);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-40px) scale(1);
+    }
+}
+
+.equipped-gear {
+    font-size: 0.75rem;
+    color: #ffd700;
+    margin-top: 0.2rem;
+}

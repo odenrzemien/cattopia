@@ -1,0 +1,9 @@
+version: '3.8'
+
+services:
+  cattopia-web:
+    build: .
+    container_name: cattopia-game
+    ports:
+      - "8080:80"
+    restart: unless-stopped
