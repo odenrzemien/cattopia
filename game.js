@@ -1,7 +1,6 @@
-// ===== CATTOPIA - THE GREAT MOUSE CHASE =====
 const GAME_PHASES = { INTRO: 'intro', CREATE: 'create', HUNT: 'hunt', BOSS: 'boss', VICTORY: 'victory' };
 const MICE_GOAL = [15, 20, 25, 30, 35]; // Mice catches needed for each of the 5 bosses
-const BOSS_HP_PER_CAT = [40, 60, 80, 100, 150]; // HP scaling for each boss
+const BOSS_HP_PER_CAT = [40, 60, 200, 120, 180]; // Buffed Wizard (200) and Zombie (120) HP
 const BOSS_DEFS = [
   { name: 'The Rat King', icon: '🐀', loot: { name: "Rat King's Crown", icon: '👑', stats: { hunting: 3, agility: 1 } }, color: '#4a3a3a' },
   { name: 'Skeleton Warrior', icon: '💀', loot: { name: "Fire Axe", icon: '🪓', stats: { stealth: -1, hunting: 5, speed: 2 } }, color: '#ddd' },
@@ -224,7 +223,7 @@ document.getElementById('create-cat-btn').addEventListener('click', () => {
     level: 1,
     xp: 0,
     maxXp: 10,
-    gear: null,
+    gear: [],
     catches: 0,
     x: 0, y: 0, vx: 0, vy: 0,
     targetMouse: null, state: 'wander', stateTimer: 0, animFrame: 0, facing: 1
@@ -506,7 +505,47 @@ function drawCat(ctx, cat) {
   const legAnim = cat.state === 'chase' ? Math.sin(t * 12) * 4 : Math.sin(t * 3) * 2;
   ctx.fillRect(-8, 8, 5, 8 + legAnim);
   ctx.fillRect(4, 8, 5, 8 - legAnim);
-  // Name tag
+
+  // Draw equipped gear
+  if (cat.gear && cat.gear.length > 0) {
+    cat.gear.forEach(item => {
+      ctx.save();
+      if (item.name === "Rat King's Crown") {
+        ctx.fillStyle = '#ffd700';
+        ctx.beginPath();
+        ctx.moveTo(11, -16); ctx.lineTo(9, -24); ctx.lineTo(14, -19); ctx.lineTo(18, -26); ctx.lineTo(22, -19); ctx.lineTo(27, -24); ctx.lineTo(25, -16);
+        ctx.fill();
+        ctx.strokeStyle = '#b8860b'; ctx.lineWidth = 1; ctx.stroke();
+      } else if (item.name === "Fire Axe") {
+        ctx.translate(15, 5);
+        ctx.rotate(-Math.PI / 4 + (cat.state === 'chase' ? Math.sin(t * 15) * 0.5 : 0));
+        ctx.fillStyle = '#5c4033'; ctx.fillRect(-2, -15, 3, 20); // Handle
+        ctx.fillStyle = '#555'; ctx.beginPath(); ctx.arc(4, -10, 6, 0, Math.PI * 2); ctx.fill(); // Blade
+        ctx.fillStyle = 'rgba(255, 100, 0, 0.7)';
+        ctx.beginPath(); ctx.arc(6, -10 - Math.random() * 3, 3 + Math.random() * 3, 0, Math.PI * 2); ctx.fill();
+      } else if (item.name === "Magic Hat") {
+        ctx.fillStyle = '#4a1a8b';
+        ctx.beginPath(); ctx.moveTo(4, -16); ctx.lineTo(24, -16); ctx.lineTo(14, -33); ctx.fill();
+        ctx.fillStyle = '#ffd700';
+        ctx.beginPath(); ctx.arc(14, -23, 2, 0, Math.PI * 2); ctx.fill();
+      } else if (item.name === "Burning Cape") {
+        ctx.fillStyle = 'rgba(255, 50, 0, 0.8)';
+        ctx.beginPath();
+        ctx.moveTo(0, -5);
+        ctx.lineTo(-20, 5 + Math.sin(t * 10) * 3);
+        ctx.lineTo(-10, 10 + Math.cos(t * 8) * 3);
+        ctx.lineTo(0, 5);
+        ctx.fill();
+      } else if (item.name === "Blood Fang") {
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.moveTo(22, -3); ctx.lineTo(20, 3); ctx.lineTo(24, -3); ctx.fill();
+        ctx.fillStyle = '#ff0000';
+        ctx.beginPath(); ctx.moveTo(20, 3); ctx.arc(20, 3, 1.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    });
+  }
+
   ctx.restore();
   ctx.fillStyle = 'rgba(0,0,0,0.5)';
   ctx.font = 'bold 11px Nunito';
@@ -976,13 +1015,8 @@ window.equipLootToMVP = function (index) {
   // Equip to MVP (highest catches)
   const mvp = [...gameState.cats].sort((a, b) => b.catches - a.catches)[0];
 
-  // Remove old gear stats if any
-  if (mvp.gear) {
-    for (let key in mvp.gear.stats) mvp.stats[key] -= mvp.gear.stats[key];
-  }
-
-  // Apply new gear
-  mvp.gear = item;
+  // Apply new gear to the array
+  mvp.gear.push(item);
   for (let key in item.stats) mvp.stats[key] += item.stats[key];
 
   gameState.floatingTexts.push({
@@ -999,7 +1033,10 @@ function updateScoreboard() {
   scores.innerHTML = sorted.map((cat, i) => {
     const icon = cat.color === 'white' ? '⬜' : '🟧';
     const xpPct = (cat.xp / cat.maxXp) * 100;
-    const gearText = cat.gear ? `<div class="equipped-gear">⚔️ ${cat.gear.name}</div>` : '';
+
+    // Support multiple gear items
+    const gearHtml = cat.gear.map(g => `<div class="equipped-gear">⚔️ ${g.name}</div>`).join('');
+
     return `
       <div class="score-entry" style="flex-direction: column; align-items: stretch; gap: 0.2rem;">
         <div style="display: flex; justify-content: space-between;">
@@ -1010,7 +1047,7 @@ function updateScoreboard() {
           <span>XP</span>
           <div class="xp-bar"><div class="xp-fill" style="width: ${xpPct}%"></div></div>
         </div>
-        ${gearText}
+        ${gearHtml}
       </div>`;
   }).join('');
 }
@@ -1065,7 +1102,7 @@ function triggerBoss() {
     vx: 0, vy: 0, hp: maxHp, maxHp,
     targetX: gameCanvas.width / 2, targetY: gameCanvas.height / 2,
     moveTimer: 0, facing: 1, color: def.color,
-    cooldowns: { minion: 120, ability: 300 }
+    cooldowns: { minion: 120, ability: gameState.currentBossIndex === 2 ? 60 : 300 } // Wizard casts fast
   };
   setTimeout(() => overlay.classList.add('hidden'), 2500);
 }
