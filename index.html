@@ -5,106 +5,185 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🐱 Cattopia — The Great Mouse Chase!</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="rpg_style.css">
+  <link rel="stylesheet" href="/styles/style.css">
+  <link rel="stylesheet" href="/styles/rpg_style.css">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap"
     rel="stylesheet">
 </head>
 
 <body>
-  <!-- INTRO SCREEN -->
-  <div id="intro-screen" class="screen active">
-    <canvas id="intro-canvas"></canvas>
-    <div id="intro-text">
-      <h1 class="glow-text">✨ CATTOPIA ✨</h1>
-      <p>Click the treasure chest to enter the magical world!</p>
+  <div id="app">
+    <!-- INTRO SCREEN -->
+    <div id="intro-screen" class="screen active">
+      <canvas id="intro-canvas"></canvas>
+      <div id="intro-text">
+        <h1 class="glow-text">✨ CATTOPIA ✨</h1>
+        <p>Click the treasure chest to enter the magical world!</p>
+      </div>
     </div>
-  </div>
 
-  <!-- CAT CREATOR SCREEN -->
-  <div id="creator-screen" class="screen">
-    <div class="creator-panel">
-      <h1>🐱 Create Your Cat!</h1>
-      <div class="creator-form">
-        <div class="form-group">
-          <label>Cat Name:</label>
-          <input type="text" id="cat-name" placeholder="What's your cat's name?" maxlength="15">
+    <!-- CAT CREATOR SCREEN -->
+    <div id="creator-screen" class="screen">
+      <div class="creator-panel">
+        <h1>🐱 Create Your Party!</h1>
+        <div class="creator-form">
+          <!-- Cat Creation -->
+          <h3 class="creator-section-title">🐱 Create a Cat</h3>
+          <div class="form-group">
+            <label>Cat Name:</label>
+            <input type="text" id="cat-name" placeholder="What's your cat's name?" maxlength="15">
+          </div>
+          <div class="form-group">
+            <label>Color:</label>
+            <div class="color-picker">
+              <button class="color-btn selected" data-color="white" id="btn-white">
+                <div class="cat-preview white-cat"></div>
+                <span>White</span>
+              </button>
+              <button class="color-btn" data-color="orange" id="btn-orange">
+                <div class="cat-preview orange-cat"></div>
+                <span>Orange</span>
+              </button>
+            </div>
+          </div>
+          <button id="create-cat-btn" class="big-btn">🐾 Create Cat!</button>
+          <div id="cat-stats-reveal" class="hidden">
+            <h3>✨ Your cat's secret stats! ✨</h3>
+            <div id="stats-display"></div>
+            <button id="add-another-btn" class="big-btn secondary">➕ Add Another Cat</button>
+          </div>
+
+          <!-- Hero Creation -->
+          <h3 class="creator-section-title" id="hero-section-title">🗡️ Create Your Hero</h3>
+          <div id="hero-creator">
+            <div class="form-group">
+              <label>Hero Name:</label>
+              <input type="text" id="hero-name" placeholder="Name your hero..." maxlength="15">
+            </div>
+            <div class="form-group">
+              <label>Hoodie Color:</label>
+              <div class="color-picker" id="hero-color-picker">
+                <button class="color-btn hero-color-btn selected" data-color="#2d5a27" id="hero-btn-green">
+                  <div class="hero-preview" style="background: radial-gradient(circle, #3d7a37, #2d5a27)"></div>
+                  <span>Forest</span>
+                </button>
+                <button class="color-btn hero-color-btn" data-color="#2a3a6a" id="hero-btn-blue">
+                  <div class="hero-preview" style="background: radial-gradient(circle, #3a5a8a, #2a3a6a)"></div>
+                  <span>Ocean</span>
+                </button>
+                <button class="color-btn hero-color-btn" data-color="#5a2a2a" id="hero-btn-red">
+                  <div class="hero-preview" style="background: radial-gradient(circle, #8a3a3a, #5a2a2a)"></div>
+                  <span>Crimson</span>
+                </button>
+                <button class="color-btn hero-color-btn" data-color="#3a3a3a" id="hero-btn-dark">
+                  <div class="hero-preview" style="background: radial-gradient(circle, #5a5a5a, #3a3a3a)"></div>
+                  <span>Shadow</span>
+                </button>
+              </div>
+            </div>
+            <button id="create-hero-btn" class="big-btn" style="background: linear-gradient(135deg, #50c878, #2d8a4e)">🗡️ Create Hero!</button>
+            <div id="hero-stats-reveal" class="hidden">
+              <h3>⚔️ Hero's combat stats! ⚔️</h3>
+              <div id="hero-stats-display"></div>
+            </div>
+          </div>
+
+          <!-- Parrot Creation -->
+          <h3 class="creator-section-title" id="parrot-section-title">🦜 Choose Your Parrot</h3>
+          <div id="parrot-creator">
+            <div class="form-group">
+              <label>Parrot Name:</label>
+              <input type="text" id="parrot-name" placeholder="Name your parrot..." maxlength="15">
+            </div>
+            <div class="form-group">
+              <label>Plumage:</label>
+              <div class="color-picker" id="parrot-color-picker">
+                <button class="color-btn parrot-color-btn selected" data-color="#ff3333" id="parrot-btn-red">
+                  <div class="parrot-preview" style="background: radial-gradient(circle, #ff5555, #ff3333)"></div>
+                  <span>Scarlet</span>
+                </button>
+                <button class="color-btn parrot-color-btn" data-color="#3388ff" id="parrot-btn-blue">
+                  <div class="parrot-preview" style="background: radial-gradient(circle, #55aaff, #3388ff)"></div>
+                  <span>Azure</span>
+                </button>
+                <button class="color-btn parrot-color-btn" data-color="#33cc33" id="parrot-btn-green">
+                  <div class="parrot-preview" style="background: radial-gradient(circle, #55ee55, #33cc33)"></div>
+                  <span>Emerald</span>
+                </button>
+                <button class="color-btn parrot-color-btn" data-color="#ffcc00" id="parrot-btn-yellow">
+                  <div class="parrot-preview" style="background: radial-gradient(circle, #ffdd44, #ffcc00)"></div>
+                  <span>Golden</span>
+                </button>
+              </div>
+            </div>
+            <button id="create-parrot-btn" class="big-btn" style="background: linear-gradient(135deg, #ff6644, #ff3388)">🦜 Create Parrot!</button>
+            <div id="parrot-stats-reveal" class="hidden">
+              <h3>🪶 Parrot's secret stats! 🪶</h3>
+              <div id="parrot-stats-display"></div>
+            </div>
+          </div>
+
+          <button id="start-game-btn" class="big-btn" style="display:none">🎮 Start the Hunt!</button>
         </div>
-        <div class="form-group">
-          <label>Color:</label>
-          <div class="color-picker">
-            <button class="color-btn selected" data-color="white" id="btn-white">
-              <div class="cat-preview white-cat"></div>
-              <span>White</span>
-            </button>
-            <button class="color-btn" data-color="orange" id="btn-orange">
-              <div class="cat-preview orange-cat"></div>
-              <span>Orange</span>
-            </button>
+        <div id="created-cats-list">
+          <h3>Your Party:</h3>
+          <div id="cats-roster"></div>
+          <div id="inventory-panel" class="hidden">
+            <h3>🎒 Party Inventory</h3>
+            <p class="inventory-hint">Click loot to choose which cat equips it!</p>
+            <div id="party-loot"></div>
           </div>
         </div>
-        <button id="create-cat-btn" class="big-btn">🐾 Create Cat!</button>
-        <div id="cat-stats-reveal" class="hidden">
-          <h3>✨ Your cat's secret stats! ✨</h3>
-          <div id="stats-display"></div>
-          <button id="add-another-btn" class="big-btn secondary">➕ Add Another Cat</button>
-          <button id="start-game-btn" class="big-btn">🎮 Start the Hunt!</button>
+      </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="screen">
+      <canvas id="game-canvas"></canvas>
+      <div id="game-hud">
+        <div id="scoreboard">
+          <h3>🏆 Scoreboard</h3>
+          <div id="scores"></div>
+        </div>
+        <div id="game-controls">
+          <div id="level-indicator">Level 1</div>
+          <button id="add-mouse-btn" class="hud-btn">🐭 Add Mouse!</button>
+          <button id="add-5-mice-btn" class="hud-btn">🐭x5 Add 5 Mice!</button>
+          <div id="mouse-count">Mice remaining: <span id="mice-left">0</span></div>
+          <div id="total-caught">Mice Caught: <span id="total-caught-count">0</span></div>
+          <div id="boss-progress">Next Boss in: <span id="mice-until-boss">10</span></div>
+          <div id="boss-warning" class="hidden">🚨 BOSS INCOMING! 🚨</div>
+        </div>
+        <div id="inventory-hud">
+          <h3>🎒 Loot</h3>
+          <div id="hud-loot-list"></div>
         </div>
       </div>
-      <div id="created-cats-list">
-        <h3>Your Cats:</h3>
-        <div id="cats-roster"></div>
-        <div id="inventory-panel" class="hidden">
-          <h3>🎒 Party Inventory</h3>
-          <p class="inventory-hint">Click loot to equip it to the MVP!</p>
-          <div id="party-loot"></div>
-        </div>
+      <div id="giga-dog-hud">
+        <span class="giga-key">SPACE</span> Summon Giga Dog
+      </div>
+    </div>
+
+    <!-- BOSS SCREEN OVERLAY -->
+    <div id="boss-overlay" class="hidden">
+      <h1 class="boss-title" id="boss-overlay-title">⚠️ BOSS APPEARS! ⚠️</h1>
+      <p id="boss-overlay-desc">All cats must work together!</p>
+    </div>
+
+    <!-- VICTORY SCREEN -->
+    <div id="victory-screen" class="screen">
+      <canvas id="victory-canvas"></canvas>
+      <div id="victory-content" class="hidden">
+        <h1 class="glow-text">🎉 VICTORY! 🎉</h1>
+        <h2>The treasure vault is open!</h2>
+        <div id="final-scoreboard"></div>
+        <div id="mvp-display"></div>
+        <button id="play-again-btn" class="big-btn">🔄 Play Again!</button>
       </div>
     </div>
   </div>
 
-  <!-- GAME SCREEN -->
-  <div id="game-screen" class="screen">
-    <canvas id="game-canvas"></canvas>
-    <div id="game-hud">
-      <div id="scoreboard">
-        <h3>🏆 Scoreboard</h3>
-        <div id="scores"></div>
-      </div>
-      <div id="game-controls">
-        <button id="add-mouse-btn" class="hud-btn">🐭 Add Mouse!</button>
-        <button id="add-5-mice-btn" class="hud-btn">🐭x5 Add 5 Mice!</button>
-        <div id="mouse-count">Mice remaining: <span id="mice-left">0</span></div>
-        <div id="total-caught">Mice Caught: <span id="total-caught-count">0</span></div>
-        <div id="boss-progress">Next Boss in: <span id="mice-until-boss">10</span></div>
-        <div id="boss-warning" class="hidden">🚨 BOSS INCOMING! 🚨</div>
-      </div>
-      <div id="inventory-hud">
-        <h3>🎒 Loot</h3>
-        <div id="hud-loot-list"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- BOSS SCREEN OVERLAY -->
-  <div id="boss-overlay" class="hidden">
-    <h1 class="boss-title" id="boss-overlay-title">⚠️ BOSS APPEARS! ⚠️</h1>
-    <p id="boss-overlay-desc">All cats must work together!</p>
-  </div>
-
-  <!-- VICTORY SCREEN -->
-  <div id="victory-screen" class="screen">
-    <canvas id="victory-canvas"></canvas>
-    <div id="victory-content" class="hidden">
-      <h1 class="glow-text">🎉 VICTORY! 🎉</h1>
-      <h2>The treasure vault is open!</h2>
-      <div id="final-scoreboard"></div>
-      <div id="mvp-display"></div>
-      <button id="play-again-btn" class="big-btn">🔄 Play Again!</button>
-    </div>
-  </div>
-
-  <script src="game.js"></script>
+  <script type="module" src="/src/main.js"></script>
 </body>
 
 </html>

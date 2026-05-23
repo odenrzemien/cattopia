@@ -1,10 +1,12 @@
+# Build stage
+FROM node:20-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# Serve stage
 FROM nginx:alpine
-
-# Copy the static website files to the nginx html directory
-COPY index.html /usr/share/nginx/html/
-COPY style.css /usr/share/nginx/html/
-COPY rpg_style.css /usr/share/nginx/html/
-COPY game.js /usr/share/nginx/html/
-
-# Expose port 80
+COPY --from=build /app/dist /usr/share/nginx/html/
 EXPOSE 80

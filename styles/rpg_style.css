@@ -7,7 +7,7 @@
     padding: 1rem;
     color: white;
     margin-top: 0.8rem;
-    max-height: 200px;
+    max-height: 300px;
     overflow-y: auto;
 }
 
@@ -101,4 +101,54 @@
     font-size: 0.75rem;
     color: #ffd700;
     margin-top: 0.2rem;
+}
+
+/* Equip picker */
+#equip-picker {
+    background: rgba(20, 10, 40, 0.95);
+    border: 1px solid rgba(255, 215, 0, 0.5);
+    border-radius: 8px;
+    padding: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.equip-picker-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #ffd700;
+    font-size: 0.85rem;
+    font-weight: bold;
+    margin-bottom: 0.4rem;
+}
+
+.equip-picker-close {
+    background: none;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 0 0.3rem;
+}
+
+.equip-picker-close:hover {
+    color: #f44;
+}
+
+.equip-picker-cat {
+    padding: 0.4rem 0.5rem;
+    color: #fff;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    transition: background 0.15s;
+}
+
+.equip-picker-cat:hover {
+    background: rgba(255, 215, 0, 0.2);
+}
+
+.equip-picker-level {
+    color: #c0a0ff;
+    font-size: 0.75rem;
 }

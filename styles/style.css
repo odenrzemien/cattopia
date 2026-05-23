@@ -42,17 +42,13 @@ h3 {
 
 /* ===== INTRO SCREEN ===== */
 #intro-screen {
-  background: radial-gradient(ellipse at center, #1a0a3e 0%, #0a0a2e 100%);
+  background: transparent;
   flex-direction: column;
-  cursor: pointer;
+  pointer-events: none;
 }
 
 #intro-canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  display: none;
 }
 
 #intro-text {
@@ -325,6 +321,57 @@ h3 {
   color: #fff;
 }
 
+/* Creator section titles */
+.creator-section-title {
+  color: #ff9ecd;
+  margin: 1.5rem 0 0.8rem;
+  font-size: 1.1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.creator-section-title:first-of-type {
+  margin-top: 0;
+}
+
+/* Hero / Parrot preview circles */
+.hero-preview,
+.parrot-preview {
+  width: 50px;
+  height: 50px;
+  margin: 0 auto 0.4rem;
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+}
+
+#hero-creator,
+#parrot-creator {
+  padding: 0.5rem 0;
+}
+
+/* Roster special entries */
+.roster-hero {
+  border-color: rgba(80, 200, 120, 0.3);
+  background: rgba(80, 200, 120, 0.08);
+}
+
+.roster-parrot {
+  border-color: rgba(255, 100, 100, 0.3);
+  background: rgba(255, 100, 100, 0.08);
+}
+
+/* Level indicator */
+#level-indicator {
+  text-align: center;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem;
+  color: #60d5ff;
+  padding: 0.3rem;
+  background: rgba(96, 213, 255, 0.1);
+  border-radius: 8px;
+  border: 1px solid rgba(96, 213, 255, 0.3);
+}
+
 /* Created cats roster */
 #created-cats-list {
   margin-top: 1.5rem;
@@ -381,15 +428,16 @@ h3 {
 
 /* ===== GAME SCREEN ===== */
 #game-screen {
-  background: #0a0a2e;
+  background: transparent;
+  pointer-events: none;
+}
+
+#game-screen > * {
+  pointer-events: auto;
 }
 
 #game-canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  display: none;
 }
 
 #game-hud {
@@ -567,18 +615,19 @@ h3 {
 
 /* ===== VICTORY SCREEN ===== */
 #victory-screen {
-  background: radial-gradient(ellipse at center, #2d1b69 0%, #0a0a2e 100%);
+  background: transparent;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  pointer-events: none;
+}
+
+#victory-screen > * {
+  pointer-events: auto;
 }
 
 #victory-canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  display: none;
 }
 
 #victory-content {
@@ -676,4 +725,40 @@ h3 {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(167, 139, 250, 0.5);
+}
+
+/* Giga Dog HUD */
+#giga-dog-hud {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 215, 0, 0.4);
+  border-radius: 12px;
+  padding: 0.5rem 1.2rem;
+  color: white;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem;
+  pointer-events: none;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+#giga-dog-hud.used {
+  opacity: 0.3;
+  border-color: rgba(255, 255, 255, 0.1);
+  animation: none;
+}
+
+.giga-key {
+  display: inline-block;
+  background: rgba(255, 215, 0, 0.2);
+  border: 1px solid rgba(255, 215, 0, 0.5);
+  border-radius: 6px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.85rem;
+  color: #ffd700;
+  margin-right: 0.3rem;
 }
