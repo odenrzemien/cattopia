@@ -22,6 +22,10 @@ export default class ForestRenderer {
     this.trees = [];
     this.flowers = [];
     this.mushrooms = [];
+    this._treeGraphics = [];
+    this._mushroomGraphics = [];
+    this._flowerGraphics = [];
+    this._lastStaticKey = null;
   }
 
   generateForest(w, h) {
@@ -52,12 +56,38 @@ export default class ForestRenderer {
         size: Math.random() * 10 + 8
       });
     }
+
+    this._syncGraphicsPool(this.treeContainer, this._treeGraphics, this.trees.length);
+    this._syncGraphicsPool(this.mushroomContainer, this._mushroomGraphics, this.mushrooms.length);
+    this._syncGraphicsPool(this.flowerContainer, this._flowerGraphics, this.flowers.length);
+    this._lastStaticKey = null;
   }
 
   sync(width, height, isBloodMoon, isLevel2 = false) {
     const t = Date.now() / 1000;
     const isUndead = isLevel2 && !isBloodMoon;
+    const staticKey = `${width}:${height}:${isBloodMoon ? 'blood' : isUndead ? 'undead' : 'normal'}`;
 
+    if (this._lastStaticKey !== staticKey) {
+      this._drawStaticEnvironment(width, height, isBloodMoon, isUndead);
+      this._lastStaticKey = staticKey;
+    }
+
+    this._drawTrees(t, isBloodMoon, isUndead);
+
+    // Sparkles stay animated every frame.
+    this.sparkleGraphics.clear();
+    for (let i = 0; i < 20; i++) {
+      const sx = (Math.sin(t * 0.7 + i * 47) * 0.5 + 0.5) * width;
+      const sy = (Math.cos(t * 0.5 + i * 31) * 0.5 + 0.5) * height;
+      const alpha = 0.3 + Math.sin(t * 3 + i) * 0.2;
+      const hue = isUndead ? ((i * 20 + 100 + t * 10) % 60 + 100) : ((i * 40 + t * 20) % 360);
+      this.sparkleGraphics.circle(sx, sy, 1.5 + Math.sin(t * 4 + i) * 0.5)
+        .fill({ color: `hsl(${hue}, 80%, 80%)`, alpha: isUndead ? alpha * 0.5 : alpha });
+    }
+  }
+
+  _drawStaticEnvironment(width, height, isBloodMoon, isUndead) {
     // Sky
     this.skyGraphics.clear();
     if (isBloodMoon) {
@@ -125,11 +155,17 @@ export default class ForestRenderer {
       this.groundGraphics.rect(0, height * 0.7, width, height * 0.3).fill(groundGrad);
     }
 
+    this._drawMushrooms(isBloodMoon, isUndead);
+    this._drawFlowers(isBloodMoon, isUndead);
+  }
+
+  _drawTrees(t, isBloodMoon, isUndead) {
     // Trees
-    this.treeContainer.removeChildren();
-    for (const tree of this.trees) {
-      const g = new Graphics();
+    for (let i = 0; i < this.trees.length; i++) {
+      const tree = this.trees[i];
+      const g = this._treeGraphics[i];
       const sway = Math.sin(t + tree.x * 0.01) * 3;
+      g.clear();
 
       if (isBloodMoon) {
         g.rect(tree.x - 5, tree.y, 10, tree.size).fill('#0a0000');
@@ -147,42 +183,52 @@ export default class ForestRenderer {
         g.circle(tree.x + sway, tree.y - tree.size * 0.3, tree.size * 0.6).fill(`hsla(${h1}, 60%, 45%, 0.7)`);
         g.circle(tree.x + sway + 10, tree.y - tree.size * 0.5, tree.size * 0.35).fill(`hsla(${h1 + 30}, 70%, 55%, 0.5)`);
       }
-      this.treeContainer.addChild(g);
     }
+  }
 
+  _drawMushrooms(isBloodMoon, isUndead) {
     // Mushrooms
-    this.mushroomContainer.removeChildren();
-    if (!isBloodMoon && !isUndead) {
-      for (const m of this.mushrooms) {
-        const g = new Graphics();
+    const visible = !isBloodMoon && !isUndead;
+    this.mushroomContainer.visible = visible;
+    for (let i = 0; i < this.mushrooms.length; i++) {
+      const g = this._mushroomGraphics[i];
+      g.clear();
+      if (visible) {
+        const m = this.mushrooms[i];
         g.rect(m.x - 2, m.y, 4, m.size * 0.6).fill('#e8d8c8');
         g.ellipse(m.x, m.y, m.size, m.size * 0.6).fill('#ff6b9d');
         g.circle(m.x - 3, m.y - 3, 2).fill({ color: '#ffffff', alpha: 0.6 });
         g.circle(m.x + 4, m.y - 5, 1.5).fill({ color: '#ffffff', alpha: 0.6 });
-        this.mushroomContainer.addChild(g);
       }
     }
+  }
 
+  _drawFlowers(isBloodMoon, isUndead) {
     // Flowers
-    this.flowerContainer.removeChildren();
-    if (!isBloodMoon && !isUndead) {
-      for (const f of this.flowers) {
-        const g = new Graphics();
+    const visible = !isBloodMoon && !isUndead;
+    this.flowerContainer.visible = visible;
+    for (let i = 0; i < this.flowers.length; i++) {
+      const g = this._flowerGraphics[i];
+      g.clear();
+      if (visible) {
+        const f = this.flowers[i];
         g.circle(f.x, f.y, f.size).fill(`hsla(${f.hue}, 80%, 70%, 0.8)`);
         g.circle(f.x, f.y, f.size * 0.4).fill('#ffd700');
-        this.flowerContainer.addChild(g);
       }
     }
+  }
 
-    // Sparkles
-    this.sparkleGraphics.clear();
-    for (let i = 0; i < 20; i++) {
-      const sx = (Math.sin(t * 0.7 + i * 47) * 0.5 + 0.5) * width;
-      const sy = (Math.cos(t * 0.5 + i * 31) * 0.5 + 0.5) * height;
-      const alpha = 0.3 + Math.sin(t * 3 + i) * 0.2;
-      const hue = isUndead ? ((i * 20 + 100 + t * 10) % 60 + 100) : ((i * 40 + t * 20) % 360);
-      this.sparkleGraphics.circle(sx, sy, 1.5 + Math.sin(t * 4 + i) * 0.5)
-        .fill({ color: `hsl(${hue}, 80%, 80%)`, alpha: isUndead ? alpha * 0.5 : alpha });
+  _syncGraphicsPool(container, pool, count) {
+    while (pool.length < count) {
+      const g = new Graphics();
+      pool.push(g);
+      container.addChild(g);
+    }
+
+    while (pool.length > count) {
+      const g = pool.pop();
+      container.removeChild(g);
+      g.destroy();
     }
   }
 

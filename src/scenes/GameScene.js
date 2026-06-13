@@ -19,6 +19,7 @@ import ParrotRenderer from '../renderers/ParrotRenderer.js';
 import SkeletonRatRenderer from '../renderers/SkeletonRatRenderer.js';
 import ParticleRenderer from '../renderers/ParticleRenderer.js';
 import FloatingTextRenderer from '../renderers/FloatingTextRenderer.js';
+import { escapeHtml } from '../utils/html.js';
 
 export default class GameScene {
   constructor(app, sceneManager) {
@@ -742,10 +743,10 @@ export default class GameScene {
     html += sorted.map(cat => {
       const icon = cat.color === 'white' ? '\u2B1C' : '\u{1F7E7}';
       const xpPct = (cat.xp / cat.maxXp) * 100;
-      const gearHtml = cat.gear.map(g => `<div class="equipped-gear">\u2694\uFE0F ${g.name}</div>`).join('');
+      const gearHtml = cat.gear.map(g => `<div class="equipped-gear">\u2694\uFE0F ${escapeHtml(g.name)}</div>`).join('');
       return `<div class="score-entry" style="flex-direction: column; align-items: stretch; gap: 0.2rem;">
         <div style="display: flex; justify-content: space-between;">
-          <span class="score-name">${icon} ${cat.name} (Lv.${cat.level})</span>
+          <span class="score-name">${icon} ${escapeHtml(cat.name)} (Lv.${cat.level})</span>
           <span class="score-count">${cat.catches} \u{1F42D}</span>
         </div>
         <div class="cat-level-info">
@@ -760,10 +761,10 @@ export default class GameScene {
     if (gameState.hero) {
       const h = gameState.hero;
       const xpPct = (h.xp / h.maxXp) * 100;
-      const gearHtml = h.gear.map(g => `<div class="equipped-gear">\u2694\uFE0F ${g.name}</div>`).join('');
+      const gearHtml = h.gear.map(g => `<div class="equipped-gear">\u2694\uFE0F ${escapeHtml(g.name)}</div>`).join('');
       html += `<div class="score-entry" style="flex-direction: column; align-items: stretch; gap: 0.2rem; border-left: 2px solid #50c878;">
         <div style="display: flex; justify-content: space-between;">
-          <span class="score-name">\u{1F5E1}\uFE0F ${h.name} (Lv.${h.level})</span>
+          <span class="score-name">\u{1F5E1}\uFE0F ${escapeHtml(h.name)} (Lv.${h.level})</span>
           <span class="score-count">${h.catches} \u{1F42D}</span>
         </div>
         <div class="cat-level-info">
@@ -780,7 +781,7 @@ export default class GameScene {
       const xpPct = (p.xp / p.maxXp) * 100;
       html += `<div class="score-entry" style="flex-direction: column; align-items: stretch; gap: 0.2rem; border-left: 2px solid ${p.color};">
         <div style="display: flex; justify-content: space-between;">
-          <span class="score-name">\u{1F99C} ${p.name} (Lv.${p.level})</span>
+          <span class="score-name">\u{1F99C} ${escapeHtml(p.name)} (Lv.${p.level})</span>
           <span class="score-count">${p.catches} \u{1F42D}</span>
         </div>
         <div class="cat-level-info">
@@ -823,7 +824,7 @@ export default class GameScene {
     const list = document.getElementById('hud-loot-list');
     list.innerHTML = gameState.loot.map((item, idx) => `
       <div class="loot-item" data-loot-index="${idx}">
-        <span class="loot-name">${item.icon} ${item.name}</span>
+        <span class="loot-name">${item.icon} ${escapeHtml(item.name)}</span>
         <span class="loot-stats">${this._formatStats(item.stats)}</span>
       </div>
     `).join('');
@@ -863,19 +864,19 @@ export default class GameScene {
     let entriesHtml = gameState.cats.map((cat, catIdx) => {
       const icon = cat.color === 'white' ? '\u2B1C' : '\u{1F7E7}';
       return `<div class="equip-picker-cat" data-cat-index="${catIdx}" data-type="cat">
-        ${icon} ${cat.name} <span class="equip-picker-level">Lv.${cat.level}</span>
+        ${icon} ${escapeHtml(cat.name)} <span class="equip-picker-level">Lv.${cat.level}</span>
       </div>`;
     }).join('');
 
     if (gameState.hero) {
       entriesHtml += `<div class="equip-picker-cat" data-type="hero">
-        \u{1F5E1}\uFE0F ${gameState.hero.name} <span class="equip-picker-level">Lv.${gameState.hero.level}</span>
+        \u{1F5E1}\uFE0F ${escapeHtml(gameState.hero.name)} <span class="equip-picker-level">Lv.${gameState.hero.level}</span>
       </div>`;
     }
 
     picker.innerHTML = `
       <div class="equip-picker-header">
-        <span>Equip ${item.icon} ${item.name} to:</span>
+        <span>Equip ${item.icon} ${escapeHtml(item.name)} to:</span>
         <button class="equip-picker-close">&times;</button>
       </div>
       ${entriesHtml}

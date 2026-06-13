@@ -4,6 +4,7 @@ import Hero from '../entities/Hero.js';
 import Parrot from '../entities/Parrot.js';
 import { gameState } from '../state/GameState.js';
 import { GAME_PHASES } from '../constants.js';
+import { escapeHtml } from '../utils/html.js';
 
 export default class CreatorScene {
   constructor(app, sceneManager) {
@@ -167,7 +168,7 @@ export default class CreatorScene {
       const div = document.createElement('div');
       div.className = 'roster-cat';
       const bgColor = cat.color === 'white' ? '#fff' : '#ff9a3c';
-      div.innerHTML = `<div class="roster-cat-icon" style="background:${bgColor}"></div><span class="roster-cat-name">${cat.name}</span><span class="roster-cat-stats">SPD:${cat.stats.speed} AGI:${cat.stats.agility} HNT:${cat.stats.hunting} STL:${cat.stats.stealth}</span>`;
+      div.innerHTML = `<div class="roster-cat-icon" style="background:${bgColor}"></div><span class="roster-cat-name">${escapeHtml(cat.name)}</span><span class="roster-cat-stats">SPD:${cat.stats.speed} AGI:${cat.stats.agility} HNT:${cat.stats.hunting} STL:${cat.stats.stealth}</span>`;
       roster.appendChild(div);
     });
 
@@ -175,7 +176,7 @@ export default class CreatorScene {
     if (gameState.hero) {
       const div = document.createElement('div');
       div.className = 'roster-cat roster-hero';
-      div.innerHTML = `<div class="roster-cat-icon" style="background:${gameState.hero.color}"></div><span class="roster-cat-name">🗡️ ${gameState.hero.name}</span><span class="roster-cat-stats">SPD:${gameState.hero.stats.speed} AGI:${gameState.hero.stats.agility} HNT:${gameState.hero.stats.hunting} STL:${gameState.hero.stats.stealth}</span>`;
+      div.innerHTML = `<div class="roster-cat-icon" style="background:${gameState.hero.color}"></div><span class="roster-cat-name">🗡️ ${escapeHtml(gameState.hero.name)}</span><span class="roster-cat-stats">SPD:${gameState.hero.stats.speed} AGI:${gameState.hero.stats.agility} HNT:${gameState.hero.stats.hunting} STL:${gameState.hero.stats.stealth}</span>`;
       roster.appendChild(div);
     }
 
@@ -183,7 +184,7 @@ export default class CreatorScene {
     if (gameState.parrot) {
       const div = document.createElement('div');
       div.className = 'roster-cat roster-parrot';
-      div.innerHTML = `<div class="roster-cat-icon" style="background:${gameState.parrot.color}; border-radius: 50% 50% 50% 20%"></div><span class="roster-cat-name">🦜 ${gameState.parrot.name}</span><span class="roster-cat-stats">SPD:${gameState.parrot.stats.speed} AGI:${gameState.parrot.stats.agility} HNT:${gameState.parrot.stats.hunting} STL:${gameState.parrot.stats.stealth}</span>`;
+      div.innerHTML = `<div class="roster-cat-icon" style="background:${gameState.parrot.color}; border-radius: 50% 50% 50% 20%"></div><span class="roster-cat-name">🦜 ${escapeHtml(gameState.parrot.name)}</span><span class="roster-cat-stats">SPD:${gameState.parrot.stats.speed} AGI:${gameState.parrot.stats.agility} HNT:${gameState.parrot.stats.hunting} STL:${gameState.parrot.stats.stealth}</span>`;
       roster.appendChild(div);
     }
   }

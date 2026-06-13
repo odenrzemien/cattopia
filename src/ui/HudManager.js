@@ -1,5 +1,6 @@
 import { MICE_GOAL } from '../constants.js';
 import { gameState } from '../state/GameState.js';
+import { escapeHtml } from '../utils/html.js';
 
 export default class HudManager {
   constructor() {
@@ -22,10 +23,10 @@ export default class HudManager {
     this._scores.innerHTML = sorted.map(cat => {
       const icon = cat.color === 'white' ? '\u2B1C' : '\u{1F7E7}';
       const xpPct = (cat.xp / cat.maxXp) * 100;
-      const gearHtml = cat.gear.map(g => `<div class="equipped-gear">\u2694\uFE0F ${g.name}</div>`).join('');
+      const gearHtml = cat.gear.map(g => `<div class="equipped-gear">\u2694\uFE0F ${escapeHtml(g.name)}</div>`).join('');
       return `<div class="score-entry" style="flex-direction: column; align-items: stretch; gap: 0.2rem;">
         <div style="display: flex; justify-content: space-between;">
-          <span class="score-name">${icon} ${cat.name} (Lv.${cat.level})</span>
+          <span class="score-name">${icon} ${escapeHtml(cat.name)} (Lv.${cat.level})</span>
           <span class="score-count">${cat.catches} \u{1F42D}</span>
         </div>
         <div class="cat-level-info">

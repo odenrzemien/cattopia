@@ -1,6 +1,7 @@
 import { Container, Graphics, FillGradient } from 'pixi.js';
 import gsap from 'gsap';
 import { gameState } from '../state/GameState.js';
+import { escapeHtml } from '../utils/html.js';
 
 export default class VictoryScene {
   constructor(app, sceneManager) {
@@ -85,7 +86,7 @@ export default class VictoryScene {
           }
           const badgeHtml = entity.badge ? `<span style="font-size:0.7rem;color:#aaa">${entity.badge}</span>` : '';
           const preyName = gameState.currentLevel === 2 ? 'kills' : 'mice';
-          return `<div class="final-score-entry"><span class="final-rank">${medal}</span><span class="final-name">${icon} ${entity.name}${badgeHtml}</span><span class="final-catches">${entity.catches} ${preyName}</span></div>`;
+          return `<div class="final-score-entry"><span class="final-rank">${medal}</span><span class="final-name">${icon} ${escapeHtml(entity.name)}${badgeHtml}</span><span class="final-catches">${entity.catches} ${preyName}</span></div>`;
         }).join('');
 
       // MVP — highest catcher from all entities
@@ -94,7 +95,7 @@ export default class VictoryScene {
       let mvpIcon = '\u{1F451}';
       if (mvp.entityType === 'hero') mvpIcon = '\u{1F5E1}\uFE0F';
       if (mvp.entityType === 'parrot') mvpIcon = '\u{1F99C}';
-      mvpDiv.innerHTML = `<h3>${mvpIcon} MVP: ${mvp.name}!</h3><p>Caught ${mvp.catches} with stats \u2014 SPD: ${mvp.stats.speed} | AGI: ${mvp.stats.agility} | HNT: ${mvp.stats.hunting} | STL: ${mvp.stats.stealth}</p>`;
+      mvpDiv.innerHTML = `<h3>${mvpIcon} MVP: ${escapeHtml(mvp.name)}!</h3><p>Caught ${mvp.catches} with stats \u2014 SPD: ${mvp.stats.speed} | AGI: ${mvp.stats.agility} | HNT: ${mvp.stats.hunting} | STL: ${mvp.stats.stealth}</p>`;
     }, 500);
   }
 

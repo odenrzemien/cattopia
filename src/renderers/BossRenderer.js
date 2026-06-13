@@ -3,46 +3,52 @@ import { Graphics, Container, Text } from 'pixi.js';
 export default class BossRenderer {
   constructor() {
     this.container = new Container();
-    this._bossGraphics = null;
-    this._hpBar = null;
-    this._nameText = null;
+    this._bossGraphics = new Graphics();
+    this._hpBar = new Graphics();
+    this._nameText = new Text({
+      text: '',
+      style: { fontFamily: 'Nunito', fontSize: 10, fontWeight: 'bold', fill: '#ffffff' }
+    });
+    this._nameText.anchor.set(0.5, 1);
+
+    this.container.addChild(this._bossGraphics);
+    this.container.addChild(this._hpBar);
+    this.container.addChild(this._nameText);
   }
 
   sync(boss) {
-    this.container.removeChildren();
-    if (!boss || boss.hp <= 0) return;
+    if (!boss || boss.hp <= 0) {
+      this.container.visible = false;
+      this._bossGraphics.clear();
+      this._hpBar.clear();
+      return;
+    }
 
     const t = Date.now() / 1000;
     const shake = boss.hp < boss.maxHp * 0.3 ? Math.sin(t * 20) * 2 : 0;
+    const hpPct = Math.max(0, Math.min(1, boss.hp / boss.maxHp));
+    const hpColor = hpPct > 0.5 ? '#4f4' : hpPct > 0.25 ? '#fa4' : '#f44';
 
-    const g = new Graphics();
-    g.position.set(boss.x + shake, boss.y);
-    if (boss.vx < 0) g.scale.x = -1;
+    this.container.visible = true;
+    this._bossGraphics.clear();
+    this._bossGraphics.position.set(boss.x + shake, boss.y);
+    this._bossGraphics.scale.x = boss.vx < 0 ? -1 : 1;
 
     // Shadow
-    g.ellipse(0, 18, 30, 8).fill({ color: '#000000', alpha: 0.3 });
+    this._bossGraphics.ellipse(0, 18, 30, 8).fill({ color: '#000000', alpha: 0.3 });
 
-    this._drawBossBody(g, boss, t);
-    this.container.addChild(g);
+    this._drawBossBody(this._bossGraphics, boss, t);
 
     // HP bar (not affected by boss flip)
-    const hpG = new Graphics();
-    const hpPct = boss.hp / boss.maxHp;
-    hpG.rect(boss.x - 40, boss.y - 50, 80, 10).fill({ color: '#000000', alpha: 0.6 });
-    const hpColor = hpPct > 0.5 ? '#4f4' : hpPct > 0.25 ? '#fa4' : '#f44';
-    hpG.rect(boss.x - 39, boss.y - 49, 78 * hpPct, 8).fill(hpColor);
-    hpG.setStrokeStyle({ width: 1, color: 'rgba(255,255,255,0.3)' });
-    hpG.rect(boss.x - 40, boss.y - 50, 80, 10).stroke();
-    this.container.addChild(hpG);
+    this._hpBar.clear();
+    this._hpBar.rect(boss.x - 40, boss.y - 50, 80, 10).fill({ color: '#000000', alpha: 0.6 });
+    this._hpBar.rect(boss.x - 39, boss.y - 49, 78 * hpPct, 8).fill(hpColor);
+    this._hpBar.setStrokeStyle({ width: 1, color: 'rgba(255,255,255,0.3)' });
+    this._hpBar.rect(boss.x - 40, boss.y - 50, 80, 10).stroke();
 
     // Name
-    const nameText = new Text({
-      text: boss.name.toUpperCase(),
-      style: { fontFamily: 'Nunito', fontSize: 10, fontWeight: 'bold', fill: '#ffffff' }
-    });
-    nameText.anchor.set(0.5, 1);
-    nameText.position.set(boss.x, boss.y - 54);
-    this.container.addChild(nameText);
+    this._nameText.text = boss.name.toUpperCase();
+    this._nameText.position.set(boss.x, boss.y - 54);
   }
 
   _drawBossBody(g, boss, t) {
@@ -51,6 +57,7 @@ export default class BossRenderer {
     else if (boss.defIndex === 2) this._drawWizard(g, boss, t);
     else if (boss.defIndex === 3) this._drawZombie(g, boss, t);
     else if (boss.defIndex === 4) this._drawBloodWolf(g, boss, t);
+    else if (boss.defIndex === 5) this._drawLordOfRatDead(g, boss, t);
   }
 
   _drawRatKing(g, boss, t) {
@@ -139,6 +146,26 @@ export default class BossRenderer {
     // Tail
     g.setStrokeStyle({ width: 8, color: '#1a0505' });
     g.moveTo(-30, 0).quadraticCurveTo(-50, -20 + Math.sin(t * 5) * 15, -60, -10).stroke();
+  }
+
+  _drawLordOfRatDead(g, boss, t) {
+    g.ellipse(0, 0, 32, 20).fill(boss.color);
+    g.ellipse(24, -5, 18, 14).fill('#3a2a3a');
+    g.circle(18, -18, 8).fill('#d4c9b0');
+    g.circle(30, -18, 8).fill('#d4c9b0');
+    g.circle(28, -7, 4).fill('#aa44ff');
+    g.circle(35, -7, 4).fill('#aa44ff');
+    g.circle(28.5, -7, 1.5).fill('#ffffff');
+    g.circle(35.5, -7, 1.5).fill('#ffffff');
+    g.poly([36, 3, 34, 10, 38, 10]).fill('#fff');
+    g.poly([40, 2, 38, 10, 42, 10]).fill('#fff');
+
+    g.setStrokeStyle({ width: 4, color: '#b0a080' });
+    g.moveTo(-28, 0).quadraticCurveTo(-45, -15 + Math.sin(t * 3) * 10, -58, 4 + Math.sin(t * 2) * 8).stroke();
+
+    g.poly([14, -24, 12, -36, 18, -29, 23, -40, 28, -29, 34, -36, 32, -24]).fill('#aa44ff');
+    g.poly([15, -24, 23, -31, 31, -24]).fill('#d4c9b0');
+    g.circle(23, -29, 3).fill('#44ff88');
   }
 
   destroy() {
